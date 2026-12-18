@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tình trạng task của team</title>
+<meta name="claude:search" content="Báo cáo nội bộ về tình trạng 52 task đang mở của một team phát triển 4 người. Trang tóm tắt các việc cần quyết định, việc gấp trong tuần, phân công theo 5 mảng việc, các task trùng cần gộp và danh sách đầy đủ. Bố cục giống một bản báo cáo kiểm toán với con số chính nổi bật, biểu đồ thanh theo mảng và thanh điều hướng bên trái. Mỗi mảng việc có trang riêng, kèm trang dọn Jira để đánh dấu task trùng đã đóng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e8ebef);--slate:light-dark(#5b6675,#9aa5b4);--line:light-dark(#e3e7ec,#2a313b);--bar:light-dark(#3d4a5c,#8c9bb0);--red:light-dark(#b42318,#ff8a7a);--soft:light-dark(#f4f6f8,#181d24);--y:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.band>*{max-width:1100px;margin-inline:auto}
+.top{border-top:0;padding-top:clamp(24px,3vw,40px)}
+.meta{color:var(--slate);font-size:14px;margin:0 auto 12px}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;font-weight:800;margin:0 auto 28px;letter-spacing:-.01em}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:800;margin:0 auto 18px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.key{background:var(--y);color:#101418;padding:22px 24px}
+.key b{display:block;font-size:clamp(64px,9vw,96px);line-height:.95;font-weight:800}
+.key span{display:block;font-weight:700;font-size:18px;margin-top:6px}
+.key small{display:block;font-size:14px;margin-top:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px 24px;margin:0 0 22px}
+.facts div b{display:block;font-size:32px;font-weight:800;line-height:1.1}
+.facts div span{font-size:14px;color:var(--slate)}
+.chart{margin:0}
+.chart figcaption{font-size:14px;color:var(--slate);margin-bottom:10px}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 34px;gap:12px;align-items:center;padding:6px 0}
+.row .lb{font-weight:700;font-size:15px;line-height:1.25}
+.row .lb small{display:block;font-weight:500;color:var(--slate);font-size:13px}
+.row .lb small.no{color:var(--red);font-weight:700}
+.track{height:22px;background:var(--line)}
+.fill{height:100%;background:var(--bar)}
+.fill.no{background:transparent;border:2px dashed var(--red)}
+.row .n{font-weight:800;text-align:right}
+.scroll{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:15px;padding-block:14px;border-top:1px solid var(--line)}
+.scroll a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:2px solid var(--y)}
+ol.dec{margin:0;padding-left:1.3em;display:grid;gap:16px;max-width:760px}
+ol.dec li{padding-left:4px}
+ol.dec b{display:block;font-size:17px}
+.tag{font-family:inherit;font-weight:700;font-size:13px;white-space:nowrap}
+.p-gap{color:var(--red)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--slate);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.code{font-weight:700;white-space:nowrap}
+tr.proj th{padding-top:20px;color:var(--ink);font-size:14px;border-bottom:1px solid var(--ink)}
+tr.proj th small{color:var(--slate);font-weight:400;margin-left:6px}
+td small{display:block;color:var(--slate);font-size:13px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px}
+.grp{border-top:3px solid var(--ink);padding-top:12px}
+.grp .own{font-size:14px;font-weight:700;color:var(--slate);margin-bottom:6px}
+.grp .own.no{color:var(--red)}
+.grp p{font-size:15px;color:var(--slate)}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.grp li b{font-size:14px}
+.grp li .tag{display:block;margin-top:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 48px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.steps li b{font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 auto 16px}
+.filters button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.note{font-size:14px;color:var(--slate)}
+.side{display:none}
+.mnav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;padding:12px max(5vw,16px);background:var(--soft);border-bottom:1px solid var(--line)}
+.mnav a{color:var(--ink);font-weight:700;text-decoration:none;min-height:32px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+.mnav a.on{border-bottom-color:var(--y)}
+.mnav span{flex-basis:100%;font-size:13px;color:var(--slate);font-weight:700;margin-top:4px}
+.mnav span:first-child{margin-top:0}
+.grp h3 a{color:inherit;text-decoration:none}
+.grp h3 a:hover{text-decoration:underline}
+.more{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--ink);border-bottom:2px solid var(--y);text-decoration:none}
+.vhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.who{font-size:18px;font-weight:800;margin-bottom:8px}
+.who.no{color:var(--red)}
+.vkey{display:inline-block;background:var(--y);color:#101418;padding:10px 16px;margin-bottom:14px}
+.vkey b{font-size:44px;font-weight:800;line-height:1;margin-right:8px}
+.vkey span{font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pager a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:2px solid var(--y);min-height:40px;display:inline-flex;align-items:center}
+@media(max-width:700px){.vhead{grid-template-columns:1fr}}
+.dup{display:grid;gap:0;border-top:2px solid var(--ink)}
+.dup>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.dup input{width:24px;height:24px;margin:2px 0 0;accent-color:#101418;cursor:pointer}
+.dup label{cursor:pointer}
+.dup .pair{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:4px}
+.dup .pair b{font-size:17px}
+.dup .pair s{color:var(--slate)}
+.dup .pair .k{font-size:13px;color:var(--slate);font-weight:700}
+.dup .what{font-weight:700;margin-bottom:4px}
+.dup .act{font-size:15px;color:var(--slate)}
+.dup .done .what,.dup .done .act{opacity:.55}
+.prog{font-weight:800;font-size:15px;margin:0 0 14px}
+@media(min-width:900px){.mnav{display:none}}
+@media(min-width:900px){
+  body{display:grid;grid-template-columns:250px minmax(0,1fr)}
+  .side{display:block;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--soft);padding:24px 0 32px}
+  .side .brand{padding:0 20px 18px;font-weight:800;font-size:17px;line-height:1.25}
+  .side .brand small{display:block;font-weight:500;font-size:13px;color:var(--slate);margin-top:4px}
+  .side h4{margin:18px 20px 6px;font-size:13px;color:var(--slate);font-weight:700}
+  .side a{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:40px;padding:8px 20px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;border-left:4px solid transparent;line-height:1.3}
+  .side a:hover{background:var(--line)}
+  .side a:focus-visible{outline:3px solid var(--y);outline-offset:-3px}
+  .side a.on{border-left-color:var(--y);font-weight:800;background:var(--bg)}
+  .side a .c{font-weight:800;font-size:14px}
+  .side a .c.no{color:var(--red)}
+}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.row{grid-template-columns:minmax(0,130px) minmax(0,1fr) 28px}.steps li{grid-template-columns:1fr;gap:2px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--slate)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<aside class="side" aria-label="Điều hướng">
+  <div class="brand">Tình trạng task<small>Cập nhật 13/12/2026</small></div>
+  <h4>Mục lục</h4>
+  <nav id="nav-sec">
+    <a href="#tong-quan">Tổng quan</a>
+    <a href="#quyet-dinh">Cần quyết định</a>
+    <a href="#viec-gap">Việc gấp</a>
+    <a href="#phan-cong">Phân công</a>
+    <a href="#don-task">Gộp và dọn task</a>
+    <a href="#ke-hoach">Kế hoạch tuần tới</a>
+    <a href="#danh-sach">Toàn bộ 52 task</a>
+    <a href="#bo-qua">Task bỏ qua</a>
+  </nav>
+  <h4>Mảng việc</h4>
+  <nav id="nav-grp"></nav>
+  <h4>Dọn Jira</h4>
+  <nav id="nav-don"></nav>
+</aside>
+
+<main>
+<nav class="mnav" id="mnav" aria-label="Điều hướng"></nav>
+<div id="report">
+<header class="band top" id="tong-quan">
+  <p class="meta">Báo cáo nội bộ team phát triển · Cập nhật 13/12/2026</p>
+  <h1>52 task đang mở cho 4 người: cần chốt thứ tự ưu tiên</h1>
+  <div class="hero">
+    <div class="key"><b>52</b><span>task đang mở</span><small>Còn 49 sau khi gộp 3 task trùng</small></div>
+    <div>
+      <div class="facts">
+        <div><b>13+</b><span>hệ thống có task</span></div>
+        <div><b>14</b><span>việc gấp: 1 lỗi, 13 tính năng</span></div>
+        <div><b>3</b><span>việc chờ quyết định</span></div>
+        <div><b>20</b><span>task chưa có người làm</span></div>
+      </div>
+      <figure class="chart">
+        <figcaption>Số task theo mảng việc và người phụ trách đề xuất</figcaption>
+        <div id="bars"></div>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="quyet-dinh">
+  <h2>Việc cần quyết định</h2>
+  <div>
+    <ol class="dec">
+      <li><b>Thứ tự ưu tiên giữa 4 mảng lớn: đã chốt</b>Làm gấp: đưa web hopnhat v5 lên online (HPM-40), các task CRM, chuyển booking express sang v5 (ERPW-72). Mảng Workhub/HR (20 task, gồm 10 task chuyển menu Office v5, trong đó ERPW-96 trùng ERPW-90) làm sau và hiện chưa có người phụ trách.</li>
+      <li><b>Mốc ngừng làm tính năng mới trên bản cũ (Portal v4, Office v3)</b>Sau mốc này bản cũ chỉ sửa lỗi, tính năng mới làm trên v5 để không phải làm hai lần. Đang có 3 yêu cầu chờ: HNCW-280, HNCW-272 (Portal v4) và HNCW-253 (Office v3).</li>
+      <li><b>Dùng reporting-api cho mọi báo cáo mới</b>Hiện có 4 báo cáo đang chuyển theo các hướng khác nhau (Pentaho, DevExpress, web hải quan, Office). Thống nhất một nơi thì không phải chuyển thêm lần nữa.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="viec-gap">
+  <h2>14 việc gấp: 1 lỗi sửa trong tuần, 13 tính năng ưu tiên</h2>
+  <div class="tw"><table class="stack" id="urgent"><thead><tr><th>Mã</th><th>Hệ thống</th><th>Nội dung</th><th>Lý do gấp</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band" id="phan-cong">
+  <h2>Phân công theo 5 mảng việc</h2>
+  <p class="note" style="margin-bottom:22px">Mỗi người phụ trách trọn một mảng, từ app tới API. Lead không làm chính mảng nào mà giữ phần dùng chung, review và gỡ vướng cho team.</p>
+  <div class="groups" id="groups"></div>
+</section>
+
+<section class="band" id="don-task">
+  <h2>Gộp task trùng và hỏi lại task tồn lâu</h2>
+  <p><a class="more" href="#task-trung" style="margin-top:0">Mở trang dọn Jira để đánh dấu task đã đóng</a></p>
+  <div class="two">
+    <div>
+      <h3>Task trùng: gộp, giữ 1</h3>
+      <div class="tw"><table><thead><tr><th>Giữ</th><th>Gộp/đóng</th><th>Nội dung</th></tr></thead><tbody>
+        <tr><td class="code">CRM-33</td><td class="code">CRM-26</td><td>Link doanh thu khách hàng lên web CRM</td></tr>
+        <tr><td class="code">ERPW-72</td><td class="code">ERPW-58</td><td>Chuyển web booking express sang v5</td></tr>
+        <tr><td class="code">ERPW-90</td><td class="code">ERPW-96</td><td>Chuyển menu danh mục sang Office v5 (ERPW-96 là menu danh mục HR)</td></tr>
+      </tbody></table></div>
+      <h3 style="margin-top:24px">Làm chung một lần</h3>
+      <div class="tw"><table><thead><tr><th>Nhóm</th><th>Các task</th></tr></thead><tbody>
+        <tr><td>Lỗi booking IEX</td><td>HNCW-175 (HNCW-275, HNCW-229 đã online)</td></tr>
+        <tr><td>Track &amp; Trace (1 API chung)</td><td>CRM-38, HNCW-274, HNCW-6</td></tr>
+        <tr><td>Báo giá (nền là hệ thống giá)</td><td>HNCW-137, CRM-32, CRM-18</td></tr>
+        <tr><td>Giấy tờ xe HR (IT-663)</td><td>ERP-870, 871, 872, 873</td></tr>
+        <tr><td>Báo cáo ngày Workhub</td><td>ERP-1392, WHUB-55, WHUB-56</td></tr>
+        <tr><td>Chuyển menu Office v5</td><td>ERPW-85 đến 93 (ERPW-96 trùng ERPW-90)</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>Task tồn lâu: hỏi lại bên yêu cầu</h3>
+      <p class="note">Không còn cần thì đóng. Còn cần thì làm trên v5 hoặc reporting-api.</p>
+      <div class="tw"><table><thead><tr><th>Mã</th><th>Nội dung</th></tr></thead><tbody>
+        <tr><td class="code">HNCW-6</td><td>Thời gian giao hàng dự kiến trong T&amp;T (Vận hành)</td></tr>
+        <tr><td class="code">HNCW-37</td><td>Báo cáo nhân sự ngành CPN (Express)</td></tr>
+        <tr><td class="code">ERPW-25</td><td>Quy trình order sửa chữa, mua mới CCDC</td></tr>
+      </tbody></table></div>
+      <h3 style="margin-top:24px">Kết quả sau khi dọn</h3>
+      <div id="after"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ke-hoach">
+  <h2>Kế hoạch tuần tới</h2>
+  <ul class="steps">
+    <li><b>Thứ 2, sáng</b><span>Lead dọn Jira: gộp task trùng, tạo Epic cho 5 mảng việc.</span></li>
+    <li><b>Thứ 2, chiều</b><span>Họp team 30 phút: giao mảng Booking &amp; IEX, Giá &amp; CRM, Portal &amp; Track-Trace.</span></li>
+    <li><b>Trong tuần</b><span>Sửa lỗi gấp còn lại (HNCW-175). Bắt đầu 3 nhóm tính năng gấp: đưa hopnhat v5 lên online, các task CRM, booking express v5. Chốt 2 quyết định còn lại ở đầu trang.</span></li>
+    <li><b>Từ tuần sau</b><span>Họp nhanh 15 phút mỗi ngày, lên kế hoạch 30 phút đầu tuần. Thành viên review chéo cho nhau, Lead review phần dùng chung (API core, database, bảo mật).</span></li>
+  </ul>
+</section>
+
+<section class="band" id="danh-sach">
+  <h2>Toàn bộ 52 task</h2>
+  <div class="filters" id="filters" role="group" aria-label="Lọc theo mảng"></div>
+  <div class="tw"><table class="stack" id="all"><thead><tr><th>Mã</th><th>Hệ thống</th><th>Nội dung</th><th>Mảng</th><th>Ưu tiên</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin-top:28px">Đã lên online</h3>
+  <div class="tw"><table class="stack" id="done"><thead><tr><th>Mã</th><th>Hệ thống</th><th>Nội dung</th><th>Mảng</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band" id="bo-qua">
+  <h2>Task bỏ qua</h2>
+  <p class="note" style="margin-bottom:14px">Các task đã quyết định không làm. Không tính vào số task đang mở.</p>
+  <div class="tw"><table class="stack" id="skip"><thead><tr><th>Mã</th><th>Hệ thống</th><th>Nội dung</th><th>Mảng</th><th>Ghi chú</th></tr></thead><tbody></tbody></table></div>
+</section>
+</div>
+<div id="view" hidden></div>
+</main>
+
+<script>
+{
+const G={
+  A:{n:'Booking & IEX',o:'Thành viên 1',d:'Chuyển 2 web booking sang v5. Sửa dứt điểm lỗi booking IEX trên Office v3, người sửa lỗi sẽ nắm nghiệp vụ để làm v5.'},
+  B:{n:'Giá & CRM',o:'Thành viên 2',d:'Làm hệ thống giá công bố trước, sau đó các tool báo giá và báo cáo trên CRM đọc chung nguồn giá này.'},
+  C:{n:'Portal & Track-Trace',o:'Thành viên 3',d:'Chuyển web hopnhat sang v5. Làm 1 API Track & Trace chung cho CRM và Portal.'},
+  D:{n:'Workhub, HR & nội bộ',o:'Chưa có người',d:'Báo cáo ngày, mail nhắc, theo dõi giấy tờ xe, quy trình CCDC. Chờ chốt ưu tiên.'},
+  E:{n:'Kỹ thuật & hỗ trợ',o:'Lead',d:'Build, bảo mật, đồng bộ v3/v5, hướng báo cáo. Việc nhỏ giao cho người đang rảnh.'}
+};
+const S={
+  A:['Lỗi IEX: HNCW-229, HNCW-275 đã lên online. Còn HNCW-175 (chặn check-in hàng IEX); rà lại dữ liệu cũ bị sai trước khi đóng cụm lỗi.','Gộp ERPW-58 vào ERPW-72, tách thành task nhỏ theo màn hình hoặc chức năng.','Gấp: làm booking express v5 (ERPW-72). Phần chọn dịch vụ, địa chỉ, tính giá làm thành thành phần dùng chung.','Làm booking online v5 (HNCW-243), dùng lại các thành phần đã có.','HNCW-253 chờ quyết định: làm trên Office v3 hay đưa vào Booking v5.'],
+  B:['Gấp: thiết kế hệ thống giá công bố, phụ phí, công văn (HNCW-137), vì CRM-32 và CRM-18 cần nền giá này. Lead duyệt thiết kế dữ liệu.','Gấp: làm khung báo giá chung, rồi báo giá CPN quốc tế (CRM-32) và báo giá WCA (CRM-18).','Gấp, làm song song: danh mục đơn hàng (CRM-34), link doanh thu khách hàng (CRM-33, đã gộp CRM-26), báo cáo chỉ số khách hàng (CRM-45, làm trên reporting-api).','Gấp: chuyển báo cáo phân tích giá từ Pentaho (CRM-20), chạy song song và đối chiếu số liệu trước khi tắt bản cũ.','Gấp: yêu cầu tiếp xúc hiển thị trên v3 và mobile (CRM-7), làm API trước; thêm cột Loại tiếp xúc (CRM-47) làm cùng lúc.','Gấp: link nội dung cuộc gọi khi chuyển từ partner sang callcenter app (CRM-46).'],
+  C:['Gấp: đưa web hopnhat v5 lên online (HPM-40 làm Epic Portal v5).','Gấp (vì CRM-38): làm 1 API Track & Trace chung trên API v5, rồi dùng cho CRM-38, HNCW-274, HNCW-6.','Chờ quyết định: HNCW-280, HNCW-272 trên Portal v4.','Sau: tool bảng kê xuất qua đối tác (ERPW-45), dùng chung dữ liệu đối tác với T&T.'],
+  D:['Chốt người phụ trách và thứ tự ưu tiên cho mảng này.','Workhub: tool báo cáo ngày (ERP-1392), rồi tự gán người nhận yêu cầu (WHUB-56), rồi mail nhắc 12h đêm (WHUB-55).','Giấy tờ xe HR: làm 1 chức năng chung có ngày hết hạn và nhắc nhở, 4 loại ERP-870 đến ERP-873 chỉ là cấu hình.','Chuyển menu Office v5 (ERPW-85 đến ERPW-93; ERPW-96 trùng ERPW-90, gộp vào ERPW-90): gom 1 Epic, làm khung menu và phân quyền chung trước, mỗi menu là 1 task con.','CCDC trên Office v5: thông tin người tạo/sửa (ERPW-71); hỏi lại ERPW-25 vì tồn lâu.','Admin v5: giao diện phân quyền (ERPW-78), Lead review nếu chạm phần phân quyền dùng chung.'],
+  E:['Build: chuyển gulp sang .mjs (HNCW-197) trên nhánh riêng, viết tài liệu build cho từng dự án. Nâng booking gateway lên .NET 10 (HNCW-285), test kỹ luồng booking trước khi lên online.','Bảo mật: review luồng reset mật khẩu (HNCW-276).','Chốt reporting-api làm nơi chuẩn cho báo cáo, rồi giao HNCW-211, HNCW-181, HNCW-282; chuyển mail sang v5 (HNCW-263).','Việc nhỏ: sửa tên tiêu đề dòng trong báo cáo khiếu nại, đền bù (ERP-1576).','Hỏi lại bên yêu cầu: HNCW-37. Không cần thì đóng.']
+};
+const P=['Gấp','Tháng này','Cần quyết định','Chờ người','Sau','Xác nhận lại','Trùng'];
+const T=[
+['CRM-47','CRM v5','Flink CRM - Quản lý - Tiếp xúc của NV: thêm cột Loại tiếp xúc','B','Gấp','Nhóm CRM gấp. Task nhỏ, cùng dữ liệu tiếp xúc với CRM-7'],
+['CRM-46','CRM v5','Link nội dung cuộc gọi khách hàng khi chuyển gọi từ partner sang callcenter app','B','Gấp','Nhóm CRM gấp. Chạm tích hợp tổng đài partner'],
+['CRM-45','CRM v5','Báo cáo chỉ số khách hàng','B','Gấp','Nhóm CRM gấp, làm trên reporting-api'],
+['HNCW-285','Booking gateway','Nâng cấp booking gateway từ .NET 8 lên .NET 10','E','Tháng này','.NET 8 đã hết hỗ trợ (11/2026). Ảnh hưởng luồng booking, test kỹ'],
+['ERPW-85','Office v5','Chuyển đổi menu Nhân sự sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-86','Office v5','Chuyển đổi menu Hành chính sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-87','Office v5','Chuyển đổi menu Chấm công nhân viên sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-88','Office v5','Chuyển đổi menu Khách hàng sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-89','Office v5','Chuyển đổi menu Tài chính sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-90','Office v5','Chuyển đổi menu Danh mục chung sang web Office v5','D','Chờ người','Trùng với ERPW-96. Giữ task này, gồm cả danh mục HR'],
+['ERPW-91','Office v5','Chuyển đổi menu Vận hành sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-92','Office v5','Chuyển đổi menu Ecom sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-93','Office v5','Chuyển đổi menu BB lỗi chất lượng sang web Office v5','D','Chờ người','Nhóm chuyển menu Office v5'],
+['ERPW-96','Office v5','[HR] Chuyển đổi menu danh mục sang web Office v5','D','Trùng','Trùng với ERPW-90 (menu Danh mục chung). Đóng task này, giữ ERPW-90'],
+['HNCW-282','Chưa rõ','[NVL] Bổ sung báo cáo yêu cầu đề xuất nguyên vật liệu trên web','E','Sau','Báo cáo mới, làm trên reporting-api'],
+['ERP-1576','Chưa rõ','[DVKH] Sửa tên tiêu đề các dòng trong bảng Báo cáo xử lý khiếu nại, đền bù','E','Tháng này','Task nhỏ, giao người đang rảnh'],
+['CRM-38','CRM v5','Tra cứu track & trace trên web','C','Gấp','Dùng API T&T chung'],
+['ERPW-78','Admin v5','Cải tiến giao diện phân quyền người dùng','D','Sau','Chạm phần phân quyền dùng chung'],
+['CRM-34','CRM v5','Quản lý danh mục đơn hàng','B','Gấp',''],
+['HNCW-280','Portal v4','[Martech] Báo cáo theo dõi khách hàng đăng nhập: thêm NV directsale, telesale','C','Cần quyết định','Tính năng mới trên bản cũ'],
+['CRM-33','CRM v5','Link doanh thu khách hàng cũ lên web CRM','B','Gấp','Trùng với CRM-26. Giữ task này, đóng CRM-26'],
+['CRM-32','CRM v5','Báo giá dịch vụ CPN quốc tế','B','Gấp','Làm sau HNCW-137'],
+['HNCW-276','Hệ thống v3','Cải tiến luồng reset mật khẩu','E','Tháng này','Bảo mật, Lead review'],
+['CRM-26','CRM v5','Link dữ liệu doanh thu khách hàng lên web','B','Trùng','Trùng với CRM-33. Đóng task này, giữ CRM-33'],
+['ERPW-72','Booking v5','Chuyển web booking express sang base mới','A','Gấp','Trùng với ERPW-58. Giữ task này làm Epic, đóng ERPW-58'],
+['HNCW-274','Portal v4','Thông tin và mã vận đơn đối tác trong phần T&T','C','Tháng này','Dùng API T&T chung'],
+['HNCW-272','Portal v4','[Martech] Quét QR trên web để đăng nhập app HNC Portal','C','Cần quyết định','Bảo mật, Lead review'],
+['ERPW-71','Office v5','Thông tin người tạo, người sửa trên tool quản lý CCDC','D','Sau','Task nhỏ'],
+['HNCW-263','HNCMUA','Chuyển gửi mail từ v3 sang dịch vụ mail v5','E','Sau',''],
+['CRM-20','CRM v5','Chuyển báo cáo phân tích giá từ Pentaho sang CRM','B','Gấp','Đối chiếu số liệu trước khi tắt Pentaho'],
+['CRM-18','CRM v5','Chuyển tool báo giá WCA từ Jira sang CRM','B','Gấp','Làm sau HNCW-137'],
+['HPM-40','Portal v5','Chuyển web hopnhat sang công nghệ mới','C','Gấp','Giữ task này làm Epic Portal v5'],
+['ERP-1392','Workhub','[HR] Email báo cáo ngày chuyển sang kiểm tra trên tool (như tool IT)','D','Chờ người','Làm trước WHUB-55'],
+['ERPW-58','Booking v5','Chuyển web booking express sang ReactJS base v5','A','Trùng','Trùng với ERPW-72. Đóng task này (hoặc làm task con), giữ ERPW-72'],
+['HNCW-253','Office v3','Booking dịch vụ ARM cho NVKD nhập','A','Cần quyết định','Tính năng mới trên bản cũ'],
+['HNCW-243','Booking v5','Chuyển web booking online sang ReactJS v5','A','Tháng này',''],
+['CRM-7','CRM v5','Yêu cầu tiếp xúc hiển thị được trên v3 và mobile','B','Gấp','Chạm 3 hệ thống'],
+['ERPW-45','Operation v5','[Vận hành] Tool tìm bảng kê xuất chi tiết qua đối tác','C','Sau',''],
+['WHUB-56','Workhub','Tự gán người nhận yêu cầu và gửi mail cho người xử lý','D','Chờ người',''],
+['WHUB-55','Workhub','Mail lúc 12h đêm nhắc nhân sự chưa báo cáo ngày','D','Chờ người','Cần ERP-1392 xong trước'],
+['HNCW-211','Office v3','Chuyển tính năng gọi DevExpress sang reporting-api','E','Sau',''],
+['HNCW-197','Hệ thống v3','Chuyển build gulp sang .mjs để nâng cấp package JS (bảo mật)','E','Tháng này','Ảnh hưởng build, test kỹ'],
+['HNCW-181','Office Hải quan','[Thông quan] Báo cáo chi tiết tồn kho trên web customs','E','Sau',''],
+['ERP-873','Chưa rõ','[HR] Theo dõi giấy tờ phù hiệu','D','Chờ người','1 chức năng chung cho 4 loại giấy tờ'],
+['ERP-872','Chưa rõ','[HR] Theo dõi giấy tờ chạy giờ cấm','D','Chờ người',''],
+['ERP-871','Chưa rõ','[HR] Sơn xe, bảo hiểm vật chất xe','D','Chờ người',''],
+['ERP-870','Chưa rõ','[HR] Bảo hiểm trách nhiệm dân sự / vật chất xe','D','Chờ người',''],
+['HNCW-175','Office v3','Chặn check-in bằng tool thường với hàng IEX','A','Gấp','Còn lại của cụm lỗi IEX (HNCW-229, HNCW-275 đã online)'],
+['HNCW-137','Office','Hệ thống giá công bố, phụ phí, công văn đang áp dụng','B','Gấp','Nền cho CRM-32, CRM-18 (gấp)'],
+['ERPW-25','Office v5','[CCDC] Quy trình order sửa chữa, thay thế, mua mới thiết bị','D','Xác nhận lại','Task tồn lâu'],
+['HNCW-37','Office','[Express] Báo cáo nhân sự ngành CPN','E','Xác nhận lại','Task tồn lâu'],
+['HNCW-6','Portal v4','[Vận hành] Thời gian giao hàng dự kiến trong T&T','C','Xác nhận lại','Task tồn lâu']
+];
+const pk=c=>{const i=c.lastIndexOf('-');return [c.slice(0,i),+c.slice(i+1)]};
+T.sort((a,b)=>{const [pa,na]=pk(a[0]),[pb,nb]=pk(b[0]);return pa.localeCompare(pb)||nb-na});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DUPOF={'CRM-26':'CRM-33','ERPW-58':'ERPW-72','ERPW-96':'ERPW-90'};
+const tag=(p,c)=>`<span class="tag${p==='Gấp'?' p-gap':''}">${esc(p==='Trùng'&&DUPOF[c]?'Trùng với '+DUPOF[c]:p)}</span>`;
+const keys=Object.keys(G);
+const cnt=k=>T.filter(t=>t[3]===k).length;
+const max=Math.max(...keys.map(cnt));
+
+document.getElementById('bars').innerHTML=keys.map(k=>{const no=G[k].o==='Chưa có người';return `<div class="row"><div class="lb">${esc(G[k].n)}<small class="${no?'no':''}">${esc(G[k].o)}</small></div><div class="track"><div class="fill${no?' no':''}" style="width:${cnt(k)/max*100}%"></div></div><div class="n">${cnt(k)}</div></div>`}).join('');
+
+const urgentWhy={'HNCW-175':'Còn lại của cụm lỗi IEX, HNCW-229 và HNCW-275 đã online','HPM-40':'Đưa web hopnhat v5 lên online','ERPW-72':'Chuyển booking express sang v5','HNCW-137':'Nền giá cho CRM-32, CRM-18','CRM-38':'Nhóm CRM gấp, dùng API T&T chung','CRM-34':'Nhóm CRM gấp','CRM-33':'Nhóm CRM gấp','CRM-32':'Nhóm CRM gấp, cần HNCW-137 trước','CRM-20':'Nhóm CRM gấp, đối chiếu số liệu với Pentaho','CRM-18':'Nhóm CRM gấp, cần HNCW-137 trước','CRM-7':'Nhóm CRM gấp, làm API trước','CRM-45':'Nhóm CRM gấp','CRM-47':'Nhóm CRM gấp, task nhỏ','CRM-46':'Nhóm CRM gấp, chạm tổng đài partner'};
+const FEAT=new Set(['CRM-47','CRM-46','CRM-45','HPM-40','ERPW-72','HNCW-137','CRM-38','CRM-34','CRM-33','CRM-32','CRM-20','CRM-18','CRM-7']);
+const urow=t=>`<tr><td class="code">${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td>${esc(urgentWhy[t[0]]||t[5])}</td></tr>`;
+const ug=T.filter(t=>t[4]==='Gấp'),ub=ug.filter(t=>!FEAT.has(t[0])),uf=ug.filter(t=>FEAT.has(t[0]));
+document.querySelector('#urgent tbody').innerHTML=`<tr class="proj"><th colspan="4">Lỗi, sửa trong tuần<small>${ub.length} task</small></th></tr>`+ub.map(urow).join('')+`<tr class="proj"><th colspan="4">Tính năng ưu tiên<small>${uf.length} task</small></th></tr>`+uf.map(urow).join('');
+
+const ord=t=>P.indexOf(t[4]);
+document.getElementById('groups').innerHTML=keys.map(k=>{const g=G[k],no=g.o==='Chưa có người';const items=T.filter(t=>t[3]===k).sort((a,b)=>ord(a)-ord(b));return `<div class="grp" id="grp-${k}"><h3><a href="#mang-${k}">${esc(g.n)} · ${items.length} task</a></h3><div class="own${no?' no':''}">${esc(g.o)}</div><p>${esc(g.d)}</p><ul>${items.map(t=>`<li><div><b>${esc(t[0])}</b>${tag(t[4],t[0])}</div><div>${esc(t[2])}</div></li>`).join('')}</ul><a class="more" href="#mang-${k}">Xem riêng mảng này</a></div>`}).join('');
+
+document.getElementById('after').innerHTML=[['Bắt đầu',52],['Gộp 3 task trùng',49],['Nếu đóng 3 task tồn lâu',46]].map(([l,v])=>`<div class="row"><div class="lb">${esc(l)}</div><div class="track"><div class="fill" style="width:${v/52*100}%"></div></div><div class="n">${v}</div></div>`).join('');
+
+const tb=document.querySelector('#all tbody');
+const draw=f=>{const rs=T.filter(t=>f==='all'||t[3]===f);tb.innerHTML=rs.map((t,i)=>{const pr=pk(t[0])[0];return (i===0||pk(rs[i-1][0])[0]!==pr?`<tr class="proj"><th colspan="5">${esc(pr)}<small>${rs.filter(x=>pk(x[0])[0]===pr).length} task</small></th></tr>`:'')+`<tr><td class="code">${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}${t[5]?`<small>${esc(t[5])}</small>`:''}</td><td>${esc(G[t[3]].n)}</td><td>${tag(t[4],t[0])}</td></tr>`}).join('')};
+const fl=document.getElementById('filters');
+fl.innerHTML=[['all','Tất cả ('+T.length+')'],...keys.map(k=>[k,G[k].n+' ('+cnt(k)+')'])].map(([k,l],i)=>`<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${i===0}">${esc(l)}</button>`).join('');
+fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(b.dataset.k)});
+draw('all');
+const SKIP=[
+['HPM-47','Portal v4 + v5','Lỗi carousel banner không tự chạy','C','Lỗi người dùng nhìn thấy'],
+['HNCW-1','SQL Review','Lỗi reset filter khi chuyển trang','E','Task tồn lâu, có thể đã sửa mà chưa đóng'],
+['HNCW-114','Portal v5','Chuyển web hopnhat sang ReactJS (dựng base dự án)','C','Trùng với HPM-40'],
+['HNCW-186','Portal v4','Portal gọi qua API, không gọi trực tiếp API bên web','C','Có thể làm thẳng trên API v5']
+];
+document.querySelector('#skip tbody').innerHTML=SKIP.map(t=>`<tr><td class="code">${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td>${esc(G[t[3]].n)}</td><td>${esc(t[4])}</td></tr>`).join('');
+document.querySelector('#nav-sec a[href="#bo-qua"]').textContent='Task bỏ qua ('+SKIP.length+')';
+const DONE=[
+['HNCW-275','Office v3','Cơ chế lấy vùng chi tiết địa chỉ lấy hàng cho booking IEX','A'],
+['HNCW-229','Office v3','Booking IEX lưu được khi chưa chọn báo giá, vùng chi tiết nhập sai','A'],
+['SMT-226','Supermarket v3','[AU] Cập nhật 8 mã order về trạng thái thành công (tool checkout Uber)','E'],
+['SMT-125','Supermarket v3','Chặn nghiệp vụ trên v3 với bản ghi đồng bộ từ v5','E']
+];
+document.querySelector('#done tbody').innerHTML=DONE.map(t=>`<tr><td class="code">${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td>${esc(G[t[3]].n)}</td></tr>`).join('');
+
+document.getElementById('nav-grp').innerHTML=keys.map(k=>{const no=G[k].o==='Chưa có người';return `<a href="#mang-${k}"><span>${esc(G[k].n)}</span><span class="c${no?' no':''}">${cnt(k)}</span></a>`}).join('');
+
+const DUP=[
+  ['CRM-26','CRM-33','CRM v5','Link doanh thu khách hàng lên web CRM','Đóng CRM-26, ghi "Trùng CRM-33". Nếu hai task khác phạm vi (chỉ khách cũ hay tất cả khách) thì ghi rõ vào CRM-33 trước khi đóng.'],
+  ['ERPW-58','ERPW-72','Booking v5','Chuyển web booking express sang base mới v5 (ReactJS)','Chuyển ERPW-72 thành Epic "Booking express v5". Đóng ERPW-58 hoặc chuyển thành task con. Nên giữ task có nhiều lịch sử, comment hơn.'],
+  ['ERPW-96','ERPW-90','Office v5','Chuyển menu danh mục sang web Office v5','Đóng ERPW-96, ghi "Trùng ERPW-90". Chuyển yêu cầu riêng của danh mục HR (nếu có) vào ERPW-90 trước khi đóng.']
+];
+const OLD=[
+  ['HNCW-6','Portal v4','[Vận hành] Thời gian giao hàng dự kiến trong T&T','Hỏi Vận hành. Còn cần thì làm qua API T&T chung.'],
+  ['HNCW-37','Office','[Express] Báo cáo nhân sự ngành CPN','Hỏi Express. Còn cần thì làm trên reporting-api.'],
+  ['ERPW-25','Office v5','[CCDC] Quy trình order sửa chữa, thay thế, mua mới','Hỏi bên yêu cầu quy trình còn đúng không trước khi làm.']
+];
+const SHARE=[
+  ['Lỗi booking IEX','HNCW-175 (HNCW-275, HNCW-229 đã online)','Giao cùng người đã sửa HNCW-229, HNCW-275 vì cùng cụm lỗi.'],
+  ['Track & Trace','CRM-38, HNCW-274, HNCW-6','Làm 1 API T&T chung trên API v5.'],
+  ['Báo giá','HNCW-137, CRM-32, CRM-18','HNCW-137 (hệ thống giá) làm trước, 2 task báo giá dùng chung khung.'],
+  ['Giấy tờ xe HR (IT-663)','ERP-870, ERP-871, ERP-872, ERP-873','Gom vào 1 Epic, làm 1 chức năng chung.'],
+  ['Báo cáo ngày Workhub','ERP-1392, WHUB-55, WHUB-56','Gom vào 1 Epic, làm theo thứ tự ERP-1392 trước.'],
+  ['Chuyển menu Office v5','ERPW-85, 86, 87, 88, 89, 90, 91, 92, 93','Gom vào 1 Epic. Làm khung menu, layout, phân quyền chung trước, rồi mỗi menu là 1 task con. ERPW-96 trùng ERPW-90, đã đưa vào danh sách task trùng.']
+];
+let marks={};
+try{marks=JSON.parse(localStorage.getItem('don-jira')||'{}')||{}}catch(e){marks={}}
+const saveMarks=()=>{try{localStorage.setItem('don-jira',JSON.stringify(marks))}catch(e){}};
+
+document.getElementById('nav-don').innerHTML=`<a href="#task-trung"><span>Task trùng cần đóng</span><span class="c">${DUP.length}</span></a><a href="#task-ton-lau"><span>Task tồn lâu cần hỏi lại</span><span class="c">${OLD.length}</span></a><a href="#lam-chung"><span>Task nên làm chung</span><span class="c">${SHARE.length}</span></a>`;
+
+const item=(id,checked,label,body)=>`<div class="${checked?'done':''}"><input type="checkbox" id="ck-${id}" data-id="${id}"${checked?' checked':''} aria-label="${esc(label)}"><label for="ck-${id}">${body}</label></div>`;
+const renderDon=()=>{
+  const dn=DUP.filter(d=>marks[d[0]]).length,on=OLD.filter(d=>marks[d[0]]).length;
+  view.innerHTML=`
+  <header class="band top" id="task-trung">
+    <p class="meta">Dọn Jira · <a href="#tong-quan" style="color:inherit">Về báo cáo tổng</a></p>
+    <h1>Task trùng cần đóng</h1>
+    <div class="vhead">
+      <div>
+        <div class="vkey"><b>${DUP.length}</b><span>cặp task trùng</span></div>
+        <p>Mỗi cặp giữ 1 task, đóng hoặc chuyển task còn lại thành task con. Tick vào ô khi đã xử lý xong trên Jira, trang sẽ nhớ trên trình duyệt này.</p>
+      </div>
+      <figure class="chart"><figcaption>Tiến độ dọn</figcaption>
+        <div class="row"><div class="lb">Task trùng đã đóng</div><div class="track"><div class="fill" style="width:${dn/DUP.length*100}%"></div></div><div class="n">${dn}/${DUP.length}</div></div>
+        <div class="row"><div class="lb">Task tồn lâu đã hỏi</div><div class="track"><div class="fill" style="width:${on/OLD.length*100}%"></div></div><div class="n">${on}/${OLD.length}</div></div>
+      </figure>
+    </div>
+  </header>
+  <section class="band">
+    <h2>Đóng task trùng</h2>
+    <div class="dup">${DUP.map(([c,k,sys,w,a])=>item(c,marks[c],'Đã đóng '+c,`<div class="pair"><span class="k">Đóng</span><b><s>${esc(c)}</s></b><span class="k">Giữ</span><b>${esc(k)}</b><span class="k">${esc(sys)}</span></div><div class="what">${esc(w)}</div><div class="act">${esc(a)}</div>`)).join('')}</div>
+  </section>
+  <section class="band" id="task-ton-lau">
+    <h2>Task tồn lâu cần hỏi lại</h2>
+    <p class="note" style="margin-bottom:14px">Hỏi bên yêu cầu còn cần không. Không cần thì đóng, còn cần thì làm trên v5 hoặc reporting-api.</p>
+    <div class="dup">${OLD.map(([c,sys,w,a])=>item(c,marks[c],'Đã hỏi '+c,`<div class="pair"><b>${esc(c)}</b><span class="k">${esc(sys)}</span></div><div class="what">${esc(w)}</div><div class="act">${esc(a)}</div>`)).join('')}</div>
+  </section>
+  <section class="band" id="lam-chung">
+    <h2>Task không trùng nhưng nên làm chung</h2>
+    <p class="note" style="margin-bottom:14px">Không đóng các task này. Chỉ cần liên kết chúng trong Jira hoặc gom vào cùng một Epic, rồi giao cho cùng một người.</p>
+    <div class="tw"><table class="stack"><thead><tr><th>Nhóm</th><th>Các task</th><th>Cách làm</th></tr></thead><tbody>
+    ${SHARE.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="code" style="white-space:normal">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}
+    </tbody></table></div>
+  </section>`;
+};
+document.getElementById('view').addEventListener('change',e=>{
+  const c=e.target.closest('input[type=checkbox][data-id]');if(!c)return;
+  marks[c.dataset.id]=c.checked;saveMarks();
+  const y=window.scrollY;renderDon();window.scrollTo(0,y);
+  const n=document.getElementById(c.id);if(n)n.focus();
+});
+
+const secLinks=[...document.querySelectorAll('#nav-sec a')].map(a=>[a.getAttribute('href'),a.textContent]);
+document.getElementById('mnav').innerHTML='<span>Báo cáo</span>'+secLinks.map(([h,l])=>`<a href="${h}">${esc(l)}</a>`).join('')+'<span>Mảng việc</span>'+keys.map(k=>`<a href="#mang-${k}">${esc(G[k].n)} (${cnt(k)})</a>`).join('')+`<span>Dọn Jira</span><a href="#task-trung">Task trùng (${DUP.length})</a><a href="#task-ton-lau">Task tồn lâu (${OLD.length})</a><a href="#lam-chung">Nên làm chung (${SHARE.length})</a>`;
+
+const report=document.getElementById('report'),view=document.getElementById('view');
+const links=()=>[...document.querySelectorAll('.side a, .mnav a')];
+const setOn=id=>links().forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
+
+const renderView=k=>{
+  const g=G[k],i=keys.indexOf(k),no=g.o==='Chưa có người';
+  const items=T.filter(t=>t[3]===k).sort((a,b)=>ord(a)-ord(b));
+  const pc=P.map(p=>[p,items.filter(t=>t[4]===p).length]).filter(x=>x[1]);
+  const pm=Math.max(...pc.map(x=>x[1]));
+  const prev=keys[(i+keys.length-1)%keys.length],next=keys[(i+1)%keys.length];
+  view.innerHTML=`
+  <header class="band top">
+    <p class="meta">Mảng việc ${i+1}/${keys.length} · <a href="#tong-quan" style="color:inherit">Về báo cáo tổng</a></p>
+    <h1>${esc(g.n)}</h1>
+    <div class="vhead">
+      <div>
+        <div class="vkey"><b>${items.length}</b><span>task</span></div>
+        <div class="who${no?' no':''}">Phụ trách: ${esc(g.o)}</div>
+        <p>${esc(g.d)}</p>
+      </div>
+      <figure class="chart"><figcaption>Theo mức ưu tiên</figcaption>
+        ${pc.map(([p,n])=>`<div class="row"><div class="lb">${esc(p)}</div><div class="track"><div class="fill" style="width:${n/pm*100}%"></div></div><div class="n">${n}</div></div>`).join('')}
+      </figure>
+    </div>
+  </header>
+  <section class="band">
+    <h2>Thứ tự làm đề xuất</h2>
+    <ol class="dec">${S[k].map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  </section>
+  <section class="band">
+    <h2>Danh sách task</h2>
+    <div class="tw"><table class="stack"><thead><tr><th>Mã</th><th>Hệ thống</th><th>Nội dung</th><th>Ưu tiên</th></tr></thead><tbody>
+    ${items.map(t=>`<tr><td class="code">${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}${t[5]?`<small>${esc(t[5])}</small>`:''}</td><td>${tag(t[4],t[0])}</td></tr>`).join('')}
+    </tbody></table></div>
+  </section>
+  <nav class="band" aria-label="Chuyển mảng"><div class="pager">
+    <a href="#mang-${prev}">← ${esc(G[prev].n)}</a>
+    <a href="#mang-${next}">${esc(G[next].n)} →</a>
+  </div></nav>`;
+};
+
+let inView=false;
+const route=()=>{
+  const h=location.hash.slice(1);
+  const m=/^mang-([A-E])$/.exec(h);
+  if(['task-trung','task-ton-lau','lam-chung'].includes(h)){
+    renderDon();report.hidden=true;view.hidden=false;inView=true;
+    setOn(h);document.title='Dọn Jira · Tình trạng task của team';
+    if(h==='task-trung')window.scrollTo(0,0);else document.getElementById(h).scrollIntoView();
+  }else if(m&&G[m[1]]){
+    renderView(m[1]);report.hidden=true;view.hidden=false;inView=true;
+    setOn(h);window.scrollTo(0,0);document.title=G[m[1]].n+' · Tình trạng task của team';
+  }else{
+    const was=inView;view.hidden=true;report.hidden=false;inView=false;
+    document.title='Tình trạng task của team';
+    const el=h&&document.getElementById(h);
+    if(el){if(was)el.scrollIntoView();setOn(h)}else{if(was)window.scrollTo(0,0);setOn('tong-quan')}
+  }
+};
+window.addEventListener('hashchange',route);
+
+const secs=[...document.querySelectorAll('#report > [id]')],lastSec=secs[secs.length-1];
+const atEnd=()=>window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2&&lastSec.getBoundingClientRect().top<window.innerHeight;
+let spyQ=false;
+const spy=()=>{spyQ=false;if(inView)return;if(atEnd()){setOn(lastSec.id);return}
+  const line=window.innerHeight*0.4;let cur=secs[0];
+  for(const s of secs){if(s.getBoundingClientRect().top<=line)cur=s;else break}
+  setOn(cur.id)};
+window.addEventListener('scroll',()=>{if(!spyQ){spyQ=true;requestAnimationFrame(spy)}},{passive:true});
+route();
+}
+</script>
+</body>
+</html>
